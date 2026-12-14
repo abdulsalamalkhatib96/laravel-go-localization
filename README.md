@@ -14,6 +14,10 @@ text, err := catalog.T(language.Arabic, "orders.greeting", localization.Params{"
 
 Use a trusted filesystem (prefer embed.FS or os.Root.FS). Never use request input to select a filesystem root. Run the embedded demo: `go run ./examples/basic`. Run the catalog checker: `go run ./cmd/langcheck -dir testdata/lang -locales en,ar`.
 
+### Official Laravel Go
+
+Register `laravel.Package` with `laravel.Options.Packages`; see [native integration guide](docs/laravel.md). Requires Go 1.27.5 or a newer compatible patched toolchain.
+
 ### Features
 
 - Immutable validated JSON catalogs, typed sentinel errors, strict message grammar, no global locale state.
@@ -23,7 +27,7 @@ Use a trusted filesystem (prefer embed.FS or os.Root.FS). Never use request inpu
 
 ### Limits
 
-Only Arabic and English cardinal rules are implemented; no ICU MessageFormat, ordinal rules, locale calendar, automated HTML trust, remote catalog fetching or arbitrary locale files. Region-specific number-system overrides are not implemented. The official framework adapter requires successful compatibility validation against the pinned upstream. See COMPATIBILITY.md and docs/.
+Only Arabic and English cardinal rules are implemented; no ICU MessageFormat, ordinal rules, locale calendar, automated HTML trust, remote catalog fetching or arbitrary locale files. Region-specific number-system overrides are not implemented. The experimental official Laravel Go adapter targets go.laravel.com v0.3.0; see [integration guide](docs/laravel.md). See COMPATIBILITY.md and docs/.
 
 No release tags until the required CI gates and owner approval.
 

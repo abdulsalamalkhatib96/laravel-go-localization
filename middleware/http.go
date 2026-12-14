@@ -36,18 +36,7 @@ func New(opt Options) (func(http.Handler) http.Handler, error) {
 			if opt.Preference != nil {
 				trusted = opt.Preference(r)
 			}
-			// Check each header value and aggregate size before joining.
-			h := r.Header.Values("Accept-Language")
-			size := 0
-			for _, v := range h {
-				size += len(v) + 1
-				if size > 16385 {
-					w.Header().Set("Cache-Control", "private, no-store")
-					http.Error(w, "Invalid language header", http.StatusBadRequest)
-					return
-				}
-			}
-			t, err := c.Resolve(trusted, strings.Join(h, ","))
+			t, err := c.ResolveHeaders(trusted, r.Header.Values("Accept-Language"))
 			if err != nil {
 				code := http.StatusBadRequest
 				if err == i18n.ErrNotAcceptable {

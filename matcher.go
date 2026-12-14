@@ -108,7 +108,7 @@ func bestDirect(ps []preference, t language.Tag) (preference, bool) {
 // Resolve selects only configured locales. A trusted user/route/cookie locale
 // must be supplied by the application; untrusted query parameters are ignored.
 func (c *Catalog) Resolve(trusted string, header string) (language.Tag, error) {
-	if len(header) > c.cfg.max {
+	if len(header) > c.cfg.max || strings.Count(header, ",") >= 64 {
 		return language.Und, ErrHeader
 	}
 	if trusted != "" {
@@ -117,14 +117,22 @@ func (c *Catalog) Resolve(trusted string, header string) (language.Tag, error) {
 		}
 	}
 	ps := preferences(header)
+	type directMatch struct {
+		p  preference
+		ok bool
+	}
+	direct := make([]directMatch, len(c.cfg.tags))
+	for i, t := range c.cfg.tags {
+		direct[i].p, direct[i].ok = bestDirect(ps, t)
+	}
 	sort.SliceStable(ps, func(i, j int) bool { return ps[i].q > ps[j].q })
 	for _, p := range ps {
 		if p.q == 0 {
 			continue
 		}
 		var candidates []language.Tag
-		for _, t := range c.cfg.tags {
-			d, ok := bestDirect(ps, t)
+		for i, t := range c.cfg.tags {
+			d, ok := direct[i].p, direct[i].ok
 			if ok && d.q != p.q && (d.spec >= p.spec || d.spec > 0) {
 				continue
 			}
@@ -146,10 +154,29 @@ func (c *Catalog) Resolve(trusted string, header string) (language.Tag, error) {
 	}
 	// Best effort default when all requested languages are unsupported or
 	// malformed, but never return an explicitly excluded locale.
-	for _, t := range c.cfg.tags {
-		if d, ok := bestDirect(ps, t); !ok || d.q > 0 {
+	for i, t := range c.cfg.tags {
+		if d, ok := direct[i].p, direct[i].ok; !ok || d.q > 0 {
 			return t, nil
 		}
 	}
 	return language.Und, ErrNotAcceptable
+}
+
+// ResolveHeaders enforces the configured aggregate byte limit before joining
+// multiple HTTP Accept-Language field values.
+func (c *Catalog) ResolveHeaders(trusted string, headers []string) (language.Tag, error) {
+	if len(headers) > 64 {
+		return language.Und, ErrHeader
+	}
+	size := 0
+	for i, h := range headers {
+		if i > 0 {
+			size++
+		}
+		if len(h) > c.cfg.max-size {
+			return language.Und, ErrHeader
+		}
+		size += len(h)
+	}
+	return c.Resolve(trusted, strings.Join(headers, ","))
 }
