@@ -63,12 +63,13 @@ func ParseLocale(s string) (language.Tag, error) {
 }
 
 func base(t language.Tag) string {
-	b, _ := t.Base()
+	b, _, _ := t.Raw()
 	return b.String()
 }
 
 func supportedLanguage(t language.Tag) bool {
-	return base(t) == "ar" || base(t) == "en"
+	s, _ := t.Script()
+	return base(t) == "ar" && s.String() == "Arab" || base(t) == "en" && s.String() == "Latn"
 }
 
 func normalize(c Config) (settings, error) {
@@ -120,7 +121,10 @@ func normalize(c Config) (settings, error) {
 	return s, nil
 }
 
-func IsRTL(t language.Tag) bool { return base(t) == "ar" }
+func IsRTL(t language.Tag) bool {
+	s, _ := t.Script()
+	return s.String() == "Arab"
+}
 
 type localeKey struct{}
 type translatorKey struct{}

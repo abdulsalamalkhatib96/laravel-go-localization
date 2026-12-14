@@ -14,8 +14,8 @@ type Violation struct {
 }
 
 type ValidationResponse struct {
-	Message string
-	Errors  map[string][]string
+	Message string              `json:"message"`
+	Errors  map[string][]string `json:"errors"`
 }
 
 // FormatValidation creates a transport-neutral 422 response payload. The
@@ -31,6 +31,7 @@ func FormatValidation(ctx context.Context, summaryKey string, violations []Viola
 	if err != nil {
 		return ValidationResponse{}, err
 	}
+	size := len(out.Message)
 	for _, v := range violations {
 		if len(v.Field) == 0 || len(v.Field) > 256 {
 			return ValidationResponse{}, ErrArgument
@@ -38,6 +39,10 @@ func FormatValidation(ctx context.Context, summaryKey string, violations []Viola
 		s, err := T(ctx, v.Key, v.Args)
 		if err != nil {
 			return ValidationResponse{}, fmt.Errorf("validation translation: %w", err)
+		}
+		size += len(v.Field) + len(s)
+		if size > 256<<10 {
+			return ValidationResponse{}, ErrArgument
 		}
 		out.Errors[v.Field] = append(out.Errors[v.Field], s)
 	}

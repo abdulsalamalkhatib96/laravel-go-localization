@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	i18n "github.com/abdulsalamalkhatib96/laravel-go-localization"
+	"golang.org/x/text/language"
 )
 
 // Resolver supplies an authenticated user preference or an explicitly
@@ -27,6 +28,7 @@ func New(opt Options) (func(http.Handler) http.Handler, error) {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			c := opt.Snapshot()
 			if c == nil {
+				w.Header().Set("Cache-Control", "private, no-store")
 				http.Error(w, "Localization unavailable", http.StatusInternalServerError)
 				return
 			}
@@ -40,6 +42,7 @@ func New(opt Options) (func(http.Handler) http.Handler, error) {
 			for _, v := range h {
 				size += len(v) + 1
 				if size > 16385 {
+					w.Header().Set("Cache-Control", "private, no-store")
 					http.Error(w, "Invalid language header", http.StatusBadRequest)
 					return
 				}
@@ -50,10 +53,11 @@ func New(opt Options) (func(http.Handler) http.Handler, error) {
 				if err == i18n.ErrNotAcceptable {
 					code = http.StatusNotAcceptable
 				}
+				w.Header().Set("Cache-Control", "private, no-store")
 				http.Error(w, "Language negotiation failed", code)
 				return
 			}
-			ApplyHeaders(w.Header(), t.String(), opt.PublicHeaderOnly && opt.Preference == nil)
+			ApplyHeaders(w.Header(), t, opt.PublicHeaderOnly && opt.Preference == nil)
 			ctx := i18n.WithTranslator(i18n.WithLocale(r.Context(), t), c)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
@@ -62,8 +66,8 @@ func New(opt Options) (func(http.Handler) http.Handler, error) {
 
 // ApplyHeaders preserves existing Vary values. It does not mark responses
 // public or override a caller's stricter cache policy.
-func ApplyHeaders(h http.Header, locale string, headerOnly bool) {
-	h.Set("Content-Language", locale)
+func ApplyHeaders(h http.Header, locale language.Tag, headerOnly bool) {
+	h.Set("Content-Language", locale.String())
 	if !headerOnly {
 		h.Set("Cache-Control", "private, no-store")
 		return

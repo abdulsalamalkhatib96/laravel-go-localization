@@ -167,6 +167,9 @@ func (c *Catalog) Lint() []Issue {
 // Overlay builds a new snapshot from a trusted partial filesystem. New
 // message keys are rejected; overlays can only change existing schemas.
 func (c *Catalog) Overlay(ctx context.Context, fsys fs.FS) (*Catalog, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if fsys == nil {
 		return nil, ErrConfig
 	}
@@ -193,7 +196,13 @@ func (c *Catalog) Overlay(ctx context.Context, fsys fs.FS) (*Catalog, error) {
 		}
 		next.messages[t.String()] = copy
 	}
-	return next, next.validate()
+	if err := next.validate(); err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return next, nil
 }
 
 // Store serializes reloads and atomically publishes only fully validated
@@ -215,6 +224,9 @@ func NewStore(initial *Catalog) (*Store, error) {
 func (s *Store) Snapshot() *Catalog { return s.ptr.Load() }
 
 func (s *Store) Reload(ctx context.Context, fsys fs.FS, cfg Config) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	next, err := LoadContext(ctx, fsys, cfg)
@@ -229,11 +241,19 @@ func (s *Store) Reload(ctx context.Context, fsys fs.FS, cfg Config) error {
 }
 
 func (s *Store) T(t language.Tag, key string, args Params) (string, error) {
-	return s.Snapshot().T(t, key, args)
+	c := s.Snapshot()
+	if c == nil {
+		return "", ErrConfig
+	}
+	return c.T(t, key, args)
 }
 
 func (s *Store) Plural(t language.Tag, key string, n Number, args Params) (string, error) {
-	return s.Snapshot().Plural(t, key, n, args)
+	c := s.Snapshot()
+	if c == nil {
+		return "", ErrConfig
+	}
+	return c.Plural(t, key, n, args)
 }
 
 // TenantSet is an immutable bounded registry. Tenant identity must be
@@ -255,6 +275,9 @@ func NewTenantSet(items map[string]*Catalog) (*TenantSet, error) {
 }
 
 func (s *TenantSet) Catalog(id string) (*Catalog, bool) {
+	if !keySyntax.MatchString(id) {
+		return nil, false
+	}
 	c, ok := s.items[id]
 	return c, ok
 }

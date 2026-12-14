@@ -108,13 +108,13 @@ func bestDirect(ps []preference, t language.Tag) (preference, bool) {
 // Resolve selects only configured locales. A trusted user/route/cookie locale
 // must be supplied by the application; untrusted query parameters are ignored.
 func (c *Catalog) Resolve(trusted string, header string) (language.Tag, error) {
+	if len(header) > c.cfg.max {
+		return language.Und, ErrHeader
+	}
 	if trusted != "" {
 		if t, err := ParseLocale(trusted); err == nil && c.Supports(t) {
 			return t, nil
 		}
-	}
-	if len(header) > c.cfg.max {
-		return language.Und, ErrHeader
 	}
 	ps := preferences(header)
 	sort.SliceStable(ps, func(i, j int) bool { return ps[i].q > ps[j].q })

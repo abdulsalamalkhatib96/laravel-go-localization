@@ -156,12 +156,22 @@ func inspect(fsys fs.FS, s settings, overlay bool) (map[string]bool, error) {
 	if !ok {
 		return nil, ErrCatalog
 	}
-	list, err := dir.ReadDir(maxLocales + 1)
-	if err != nil && err != io.EOF {
-		return nil, err
-	}
-	if len(list) > maxLocales {
-		return nil, ErrCatalog
+	var list []fs.DirEntry
+	for {
+		batch, err := dir.ReadDir(maxLocales + 1 - len(list))
+		list = append(list, batch...)
+		if len(list) > maxLocales {
+			return nil, ErrCatalog
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		if len(batch) == 0 {
+			return nil, ErrCatalog
+		}
 	}
 	found := make(map[string]bool)
 	for _, de := range list {
@@ -208,6 +218,9 @@ func LoadContext(ctx context.Context, fsys fs.FS, cfg Config) (*Catalog, error) 
 		c.messages[t.String()] = m
 	}
 	if err := c.validate(); err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	return c, nil
