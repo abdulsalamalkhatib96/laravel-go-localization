@@ -1,0 +1,3 @@
+# Architecture
+
+Trusted flat fs.FS → bounded catalog parser → compiled patterns → immutable Catalog. Request resolution selects a configured BCP 47 tag. Lookup tries exact, configured parents, configured fallback and default. Plural selection uses the actual catalog language. The pattern compiler permits named placeholders and doubled braces only, with bounded output. No application-specific global state or per-request disk I/O. A Store atomically publishes a complete snapshot after successful validation; callers capture it per request. TenantSet holds at most 128 immutable snapshots; overlays replace only existing compatible message schemas. No unbounded cache, request-value retention or raw missing-key telemetry.

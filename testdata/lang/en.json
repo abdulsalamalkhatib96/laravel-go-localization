@@ -1,0 +1,7 @@
+{
+  "auth.invalid_credentials": "Invalid credentials.",
+  "orders.greeting": "Hello, {name}",
+  "orders.items": {"one": "{count} item", "other": "{count} items"},
+  "validation.failed": "The submitted data is invalid.",
+  "validation.required": "{field} is required."
+}

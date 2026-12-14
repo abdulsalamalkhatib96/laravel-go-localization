@@ -1,0 +1,3 @@
+# Troubleshooting
+
+ErrCatalog: check UTF-8, duplicate keys, allowed files, all plural forms and placeholder compatibility. ErrMissingKey: run langcheck, inspect fallback settings; do not silently suppress errors in critical UI. ErrArgument: ensure all required placeholders are present, use supported primitive types and ParseNumber for decimals. ErrNotAcceptable: client explicitly excluded all allowed languages. ErrHeader: oversized header. For tenant catalogs capture one snapshot per request and resolve identity before selecting it. If a reload fails, inspect the error without logging user-supplied interpolation values; the old snapshot remains active.
