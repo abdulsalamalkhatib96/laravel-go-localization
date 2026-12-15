@@ -1,6 +1,6 @@
 # laravel-go-localization
 
-A concurrent-safe localization core for Go and official Laravel Go applications. **Unreleased development snapshot**, not a production-certified release.
+A concurrent-safe localization core for Go and official Laravel Go applications. The v1 core supports Arabic and English. The Laravel Go adapter is experimental.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ Register `laravel.Package` with `laravel.Options.Packages`; see [native integrat
 
 Arabic and English support exact cardinal rules and standalone integer ordinal categories via `OrdinalCategory`. No ICU MessageFormat, locale calendar, automated HTML trust, remote catalog fetching or arbitrary locale files. Region-specific number-system overrides are not implemented. The experimental official Laravel Go adapter targets go.laravel.com v0.3.0; see [integration guide](docs/laravel.md). See COMPATIBILITY.md and docs/.
 
-No release tags until the required CI gates and owner approval.
+Install the core with `go get github.com/abdulsalamalkhatib96/laravel-go-localization@v1.0.0`.
 
 ## License
 
