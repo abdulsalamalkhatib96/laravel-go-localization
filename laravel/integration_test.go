@@ -126,3 +126,37 @@ func TestNativePrivatePreferenceAndTenantFailure(t *testing.T) {
 	laraveltest.New(t, o).Get("/api/greeting").AssertStatus(http.StatusInternalServerError).
 		AssertHeaderContains("Cache-Control", "private")
 }
+
+type localizedJob struct {
+	Locale i18n.JobLocale
+	Want   string
+}
+
+func (j localizedJob) Handle(ctx context.Context) error {
+	ctx, err := localization.BindJob(ctx, j.Locale)
+	if err != nil {
+		return err
+	}
+	got, err := localization.T(ctx, "orders.greeting", i18n.Params{"name": "Ali"})
+	if err != nil {
+		return err
+	}
+	if got != j.Want {
+		return errors.New("worker used an unexpected locale")
+	}
+	return nil
+}
+
+// laraveltest.Attempt invokes the real registered queue's encode and execution
+// pipeline, not a mock translator or a direct call to Handle.
+func TestSerializedJobLocale(t *testing.T) {
+	o := options(localization.Package{
+		CatalogFS: os.DirFS("../testdata/lang"),
+		Config:    &i18n.Config{Default: "en", Supported: []string{"en", "ar"}},
+	})
+	o.Jobs = []any{localizedJob{}}
+	client := laraveltest.New(t, o)
+	client.Attempt(localizedJob{Locale: "ar", Want: "مرحباً، Ali"}).AssertSucceeded()
+	client.Attempt(localizedJob{Locale: "en", Want: "Hello, Ali"}).AssertSucceeded()
+	client.Attempt(localizedJob{Locale: "fr"}).AssertFailed()
+}

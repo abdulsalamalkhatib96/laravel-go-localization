@@ -32,3 +32,5 @@ Jobs must serialize a locale explicitly (and authorized tenant identity if relev
 Template strings are plain text; use the host template engine's automatic HTML escaping and do not mark translations safe/trusted HTML.
 
 For a clean pinned framework smoke test run `cd examples/laravel && go mod tidy && go test ./...`. Native adapter integration tests are in `laravel/`; run from the repository root.
+
+A runnable example with embedded catalogs and real native requests is available at `examples/laravel-consumer`. Run `go test -v ./examples/laravel-consumer` from the repository root. The same code is tested as a fresh external consumer in CI.

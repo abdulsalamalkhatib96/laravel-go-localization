@@ -16,7 +16,7 @@ Use a trusted filesystem (prefer embed.FS or os.Root.FS). Never use request inpu
 
 ### Official Laravel Go
 
-Register `laravel.Package` with `laravel.Options.Packages`; see [native integration guide](docs/laravel.md). Requires Go 1.27.5 or a newer compatible patched toolchain.
+Register `laravel.Package` with `laravel.Options.Packages`; see [native integration guide](docs/laravel.md). Requires Go 1.27.5 or a newer compatible patched toolchain. Run the embedded native Laravel example with `go test -v ./examples/laravel-consumer`. See [verification gates](docs/verification.md).
 
 ### Features
 
