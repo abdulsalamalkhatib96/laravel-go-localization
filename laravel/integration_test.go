@@ -46,8 +46,24 @@ func TestNativeRequestAndJob(t *testing.T) {
 		PublicHeaderOnly: true,
 	}
 	client := laraveltest.New(t, options(p))
-	client.WithHeader("Accept-Language", "ar").Get("/api/greeting").AssertOK().
-		AssertHeader("Content-Language", "ar").AssertHeaderContains("Vary", "Accept-Language").AssertSee("Ali")
+	negotiated := client.WithHeader("Accept-Language", "ar").Get("/api/greeting")
+	negotiated.AssertOK().AssertHeader("Content-Language", "ar").AssertSee("Ali")
+	// Vary is a list-valued HTTP field. Laravel's CORS middleware prepends
+	// Origin as a separate field line; Header.Get sees only the first line.
+	// Assert both tokens rather than changing actual caching behavior.
+	for _, want := range []string{"Origin", "Accept-Language"} {
+		found := false
+		for _, line := range negotiated.Header.Values("Vary") {
+			for _, token := range strings.Split(line, ",") {
+				if strings.EqualFold(strings.TrimSpace(token), want) {
+					found = true
+				}
+			}
+		}
+		if !found {
+			t.Errorf("missing Vary token %q in %v", want, negotiated.Header.Values("Vary"))
+		}
+	}
 	en := client.WithHeader("Accept-Language", "en").Get("/api/greeting")
 	en.AssertOK().AssertHeader("Content-Language", "en").AssertSee("Hello, Ali")
 	ar := client.WithHeader("Accept-Language", "ar").Get("/api/greeting")
