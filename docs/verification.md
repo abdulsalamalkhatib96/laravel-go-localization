@@ -15,4 +15,4 @@ Results are attached to each specific commit in GitHub Actions. A successful gov
 
 ## Release
 
-Before publishing a tag, the owner must approve the license and release, review dependency licensing, confirm final CI success, and accept the documented scope and experimental Laravel Go adapter. Verify the tagged module independently in a clean consumer after approval; a pseudo-version check alone does not verify a future tag.
+Before publishing a tag, the owner must approve the release, review dependency licensing, confirm final CI success, and accept the documented scope and experimental Laravel Go adapter. Verify the tagged module independently in a clean consumer after approval; a pseudo-version check alone does not verify a future tag.

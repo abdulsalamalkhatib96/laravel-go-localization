@@ -27,10 +27,10 @@ Register `laravel.Package` with `laravel.Options.Packages`; see [native integrat
 
 ### Limits
 
-Only Arabic and English cardinal rules are implemented; no ICU MessageFormat, ordinal rules, locale calendar, automated HTML trust, remote catalog fetching or arbitrary locale files. Region-specific number-system overrides are not implemented. The experimental official Laravel Go adapter targets go.laravel.com v0.3.0; see [integration guide](docs/laravel.md). See COMPATIBILITY.md and docs/.
+Arabic and English support exact cardinal rules and standalone integer ordinal categories via `OrdinalCategory`. No ICU MessageFormat, locale calendar, automated HTML trust, remote catalog fetching or arbitrary locale files. Region-specific number-system overrides are not implemented. The experimental official Laravel Go adapter targets go.laravel.com v0.3.0; see [integration guide](docs/laravel.md). See COMPATIBILITY.md and docs/.
 
 No release tags until the required CI gates and owner approval.
 
 ## License
 
-MIT proposed; owner/dependency license approval is a release gate.
+[MIT](LICENSE). Third-party dependencies retain their own terms.

@@ -75,3 +75,35 @@ func categories(t language.Tag) []string {
 	}
 	return []string{"one", "other"}
 }
+
+// OrdinalCategory selects a CLDR ordinal form for an integer position.
+// Decimal inputs are accepted only if the fractional digits are all zero.
+// The caller chooses a message from this category independently of cardinal forms.
+func OrdinalCategory(t language.Tag, n Number) (string, error) {
+	if n.raw == "" {
+		return "", ErrArgument
+	}
+	i, f := n.parts()
+	if strings.Trim(f, "0") != "" {
+		return "", ErrArgument
+	}
+	switch base(t) {
+	case "ar":
+		return "other", nil
+	case "en":
+		if len(i) > 1 && i[len(i)-2] == '1' {
+			return "other", nil
+		}
+		switch i[len(i)-1] {
+		case '1':
+			return "one", nil
+		case '2':
+			return "two", nil
+		case '3':
+			return "few", nil
+		}
+		return "other", nil
+	default:
+		return "", ErrLocale
+	}
+}
